@@ -1,0 +1,86 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "dispositivos": {
+      ".read": false,
+      ".write": false
+    },
+
+    "usuarios": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid)",
+        ".write": "auth != null && auth.uid === $uid && !data.exists()",
+        ".validate": "newData.hasChildren(['nombre', 'email']) && (data.exists() || (!newData.hasChild('lockers') && !newData.hasChild('vinculos')))",
+        "nombre": {
+          ".read": "auth != null && root.child('dispositivos').child(auth.uid).exists()",
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
+        },
+        "email": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "vinculos": {
+          "$lockerId": {
+            ".write": "auth != null && auth.uid === $uid && data.parent().parent().child('lockers').child($lockerId).val() !== true",
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 32"
+          }
+        },
+        "lockers": {
+          "$lockerId": {
+            ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('codigos').child($lockerId).exists() && newData.parent().parent().child('vinculos').child($lockerId).val() === root.child('codigos').child($lockerId).val()",
+            ".validate": "newData.val() === true"
+          }
+        }
+      }
+    },
+
+    "codigos": {
+      ".read": false,
+      ".write": false
+    },
+
+    "lockers": {
+      "$id": {
+        ".read": "auth != null && (root.child('usuarios').child(auth.uid).child('lockers').child($id).val() === true || root.child('dispositivos').child(auth.uid).val() === $id)",
+
+        "comando": {
+          ".write": "auth != null && (root.child('usuarios').child(auth.uid).child('lockers').child($id).val() === true || (root.child('dispositivos').child(auth.uid).val() === $id && newData.val() === null))",
+          ".validate": "newData.val() === null || (newData.hasChildren(['pendienteDesde', 'por']) && newData.child('pendienteDesde').val() === now && newData.child('por').val() === auth.uid)"
+        },
+
+        "estado": {
+          ".write": "auth != null && root.child('dispositivos').child(auth.uid).val() === $id",
+          ".validate": "newData.val() === 'ABIERTO' || newData.val() === 'CERRADO'"
+        },
+        "ultimoLatido": {
+          ".write": "auth != null && root.child('dispositivos').child(auth.uid).val() === $id",
+          ".validate": "newData.isNumber()"
+        },
+        "ultimoEvento": {
+          ".write": "auth != null && root.child('dispositivos').child(auth.uid).val() === $id",
+          ".validate": "newData.isNumber()"
+        },
+        "fallas": {
+          ".write": "auth != null && root.child('dispositivos').child(auth.uid).val() === $id",
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "nombre": {
+          ".write": "auth != null && root.child('dispositivos').child(auth.uid).val() === $id",
+          ".validate": "newData.isString()"
+        }
+      }
+    },
+
+    "accesos": {
+      "$id": {
+        ".read": "auth != null && (root.child('usuarios').child(auth.uid).child('lockers').child($id).val() === true || root.child('dispositivos').child(auth.uid).val() === $id)",
+        ".indexOn": ["timestamp"],
+        "$evento": {
+          ".write": "auth != null && root.child('dispositivos').child(auth.uid).val() === $id && !data.exists()",
+          ".validate": "newData.hasChildren(['tipo', 'timestamp']) && (newData.child('tipo').val() === 'APP' || newData.child('tipo').val() === 'RFID' || newData.child('tipo').val() === 'ALARMA')"
+        }
+      }
+    }
+  }
+}

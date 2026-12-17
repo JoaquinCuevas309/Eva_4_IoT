@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ISO/IEC 27001:2022 A.8.20 Seguridad de redes y A.8.24 Uso de criptografia: se prohibe el trafico sin cifrar. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

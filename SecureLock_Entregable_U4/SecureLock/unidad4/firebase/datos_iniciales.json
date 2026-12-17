@@ -1,0 +1,14 @@
+{
+  "lockers": {
+    "L1": {
+      "estado": "CERRADO",
+      "nombre": "Locker 12 · Gimnasio Centro"
+    }
+  },
+  "usuarios": {
+    "kfemj9gL9PddfnXThwAgB58IfJT2": {
+      "email": "cua@a.com",
+      "nombre": "aa"
+    }
+  }
+}
